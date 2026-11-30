@@ -90,6 +90,12 @@ const volunteers = [
         intro: "Hi, my name is Samanvitha and I am an 8th grader at Pond Road Middle School in NJ who loves singing, art, writing, and public speaking. I joined Almaden Voices because I want to be able to help kids who are afraid of speaking up find their voice. I'm definitely looking forward to teaching students and helping to run workshops and sessions. Fun fact: I am bilingual (working on being trilingual!)",
         photo: "/images/samanvitha-sundaram-volunteer-9.jpg?v=2",
     },
+    {
+        name: "Arya Mandke",
+        role: "Outreach Partner & Speech Instructor",
+        intro: "Hi! My name is Arya, a sophomore at Leland High School who enjoys speech and debate, field hockey, and public speaking. I chose to join Almaden Voices because I believe that everyone should have the confidence and opportunity to say what they believe is right. I am looking forward to meeting the young minds and hearing their speeches. Fun fact: I love snorkeling!",
+        photo: "/images/arya-mandke-volunteer-10.jpg",
+    },
 ];
 
 // "Deepti Agrawal" -> "DA". Used when someone has no photo yet.
