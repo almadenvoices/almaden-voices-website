@@ -10,7 +10,7 @@ import ProgressBar from "./ProgressBar";
  * Total raised so far for Giving Tuesday, in dollars (no $ sign, no commas).
  * The progress bar stays hidden while this is 0.
  */
-const GIVING_TUESDAY_RAISED = 0;
+const GIVING_TUESDAY_RAISED = 208.95; // as of Dec 2, 2026: three PayPal donations on Dec 1
 const GIVING_TUESDAY_GOAL = 1000;
 
 // Use relative URL so it works on both localhost and production

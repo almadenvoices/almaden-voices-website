@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import CloseIcon from '@mui/icons-material/Close';
 import s from './CampaignBanner.module.css';
+import { bannerMessage } from './campaignCopy';
 
 /**
  * Giving Tuesday 2026 banner, shown above the navbar.
@@ -58,8 +59,7 @@ export default function CampaignBanner() {
             aria-label="Giving Tuesday campaign"
         >
             <p className={s.text}>
-                It&apos;s Giving Tuesday. We&apos;re raising $1,000 by Friday to rent
-                community rooms so we can teach beyond our garage.{' '}
+                {bannerMessage()}{' '}
                 <Link to="/donate" className={s.link}>Donate</Link>
             </p>
             <button
