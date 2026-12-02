@@ -49,6 +49,46 @@
     color: var(--ink-soft);
 }
 
+/* ---------- Progress toward the goal ---------- */
+
+.progress {
+    margin: 22px 0 0;
+    max-width: 46ch;
+}
+
+.progressText {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    color: var(--ink-soft);
+}
+
+.progressText strong {
+    font-size: 1.25rem;
+    color: var(--navy-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.progressTrack {
+    height: 14px;
+    border-radius: 7px;
+    background: #DCE4EF;
+    overflow: hidden;
+}
+
+.progressFill {
+    height: 100%;
+    border-radius: 7px;
+    background: var(--amber);
+    box-shadow: inset 0 0 0 1px #E8A90F;
+    transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .progressFill {
+        transition: none;
+    }
+}
+
 /* ---------- Giving panel ---------- */
 
 .give {
@@ -162,24 +202,7 @@
     color: var(--navy-ink);
 }
 
-.fee {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin: 0 0 14px;
-    font-size: 0.9375rem;
-    line-height: 1.45;
-    color: var(--ink-soft);
-    cursor: pointer;
-}
 
-.feeCheck {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    margin: 1px 0 0;
-    accent-color: var(--navy);
-}
 
 .total {
     margin: 0 0 14px;

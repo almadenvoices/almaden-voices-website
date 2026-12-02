@@ -3,6 +3,15 @@ import { useNavigate } from "react-router-dom";
 import s from "./Donate.module.css";
 import usePayPalScript from "../../hooks/usePayPalScript";
 import usePageMeta from "../../hooks/usePageMeta";
+import ProgressBar from "./ProgressBar";
+
+/**
+ * ====== UPDATE THIS ONE NUMBER ======
+ * Total raised so far for Giving Tuesday, in dollars (no $ sign, no commas).
+ * The progress bar stays hidden while this is 0.
+ */
+const GIVING_TUESDAY_RAISED = 0;
+const GIVING_TUESDAY_GOAL = 1000;
 
 // Use relative URL so it works on both localhost and production
 const API_BASE_URL = "";
@@ -14,21 +23,6 @@ const AMOUNTS = [
     { value: 125, label: "Covers a full workshop, room included" },
 ];
 const DEFAULT_AMOUNT = 100;
-
-// What PayPal charges this account per payment: 3.49% + $0.49 (its standard
-// checkout rate). Checked against a real donation on 2026-12-01: a $15.95
-// payment had a $1.05 fee. If PayPal ever approves the discounted
-// nonprofit rate, change these two numbers.
-const PAYPAL_PERCENT = 0.0349;
-const PAYPAL_FIXED = 0.49;
-
-// The fee to add so that, after PayPal takes its cut, the full gift reaches
-// us. Rounded UP to the cent so rounding can never leave us a penny short.
-function feeFor(amount) {
-    if (!amount) return 0;
-    const totalCents = Math.ceil(((amount + PAYPAL_FIXED) / (1 - PAYPAL_PERCENT)) * 100 - 1e-9);
-    return Math.round(totalCents - amount * 100) / 100;
-}
 
 const money = (n) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
 
@@ -47,7 +41,6 @@ export default function DonatePage() {
         prefilled > 0 ? (prefilledIsPreset ? prefilled : "other") : DEFAULT_AMOUNT
     );
     const [custom, setCustom] = useState(prefilled > 0 && !prefilledIsPreset ? String(prefilled) : "");
-    const [coverFee, setCoverFee] = useState(true);
     const [message, setMessage] = useState(null); // { tone: "info" | "error", text }
     const [busy, setBusy] = useState(false);
 
@@ -57,13 +50,10 @@ export default function DonatePage() {
         const v = choice === "other" ? Number(custom) : choice;
         return Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0;
     }, [choice, custom]);
-    const fee = feeFor(amount);
-    const charge = coverFee ? Math.round((amount + fee) * 100) / 100 : amount;
-
     // The PayPal buttons are rendered once; they read the latest amount from
     // here, so changing the amount doesn't make them flicker and re-draw.
-    const chargeRef = useRef(charge);
-    chargeRef.current = charge;
+    const chargeRef = useRef(amount);
+    chargeRef.current = amount;
 
     const onCustomChange = (e) => {
         setCustom(e.target.value.replace(/[^\d.]/g, ""));
@@ -178,6 +168,7 @@ export default function DonatePage() {
                         families who live further away can come to our free public
                         speaking workshops.
                     </p>
+                    <ProgressBar raised={GIVING_TUESDAY_RAISED} goal={GIVING_TUESDAY_GOAL} />
                 </header>
 
                 <section className={s.give} aria-labelledby="give-title">
@@ -232,23 +223,9 @@ export default function DonatePage() {
                         </li>
                     </ul>
 
-                    {amount > 0 && (
-                        <label className={s.fee}>
-                            <input
-                                type="checkbox"
-                                checked={coverFee}
-                                onChange={(e) => setCoverFee(e.target.checked)}
-                                className={s.feeCheck}
-                            />
-                            <span>
-                                Add ${fee.toFixed(2)} to cover PayPal&apos;s fee, so all {money(amount)} reaches us
-                            </span>
-                        </label>
-                    )}
-
                     <p className={s.total} aria-live="polite">
                         {amount > 0 ? (
-                            <>You&apos;re giving <strong>${charge.toFixed(2)}</strong></>
+                            <>You&apos;re giving <strong>${amount.toFixed(2)}</strong></>
                         ) : (
                             "Enter an amount to continue"
                         )}

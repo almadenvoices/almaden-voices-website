@@ -57,9 +57,7 @@ function donationReceiptEmail({
     donationDate,
     description,
     transactionId,
-    grossPaid,
-    paypalFee,
-    netReceived,
+    amountPaid,
     currency,
 }) {
     const subject = `Thank you for your donation - Receipt #${transactionId}`;
@@ -118,9 +116,7 @@ function donationReceiptEmail({
                     ${row("Description", esc(description))}
                     ${row("Transaction ID", esc(transactionId), { valueStyle: "font-family:'Courier New',Courier,monospace;font-size:13px;font-weight:normal;word-break:break-all;" })}
                     <tr><td colspan="2" style="padding:10px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="${LINE}" style="height:1px;line-height:1px;font-size:1px;background-color:${LINE};">&nbsp;</td></tr></table></td></tr>
-                    ${row("Total amount paid", `$${grossPaid.toFixed(2)} ${cur}`, { top: 12, valueStyle: `font-size:18px;color:${NAVY};white-space:nowrap;` })}
-                    ${row("PayPal processing fee", `- $${paypalFee.toFixed(2)} ${cur}`, { valueStyle: "font-weight:normal;white-space:nowrap;" })}
-                    ${row("Net to Almaden Voices", `$${netReceived.toFixed(2)} ${cur}`, { labelStyle: `color:${NAVY_INK};font-weight:bold;`, valueStyle: "white-space:nowrap;" })}
+                    ${row("Total amount paid", `$${amountPaid.toFixed(2)} ${cur}`, { top: 12, valueStyle: `font-size:18px;color:${NAVY};white-space:nowrap;` })}
                   </table>
                 </td>
               </tr>

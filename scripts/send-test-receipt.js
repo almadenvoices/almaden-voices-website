@@ -19,7 +19,7 @@ const { donationReceiptEmail } = require("../emails/donationReceipt");
 
 const GCP_PROJECT_ID = "almaden-voices-486006";
 
-// Realistic stand-ins: a $100 gift with the PayPal fee covered.
+// Realistic stand-ins: a $100 gift.
 const SAMPLE = {
     donorFirstName: "Jordan",
     donorName: "Jordan Lee",
@@ -28,9 +28,7 @@ const SAMPLE = {
     }),
     description: "One-time donation to Almaden Voices",
     transactionId: "7KX49302RT185503M",
-    grossPaid: 103.48,
-    paypalFee: 3.48,
-    netReceived: 100.0,
+    amountPaid: 100.0,
     currency: "USD",
 };
 
