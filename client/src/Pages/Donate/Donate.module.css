@@ -229,6 +229,37 @@
     text-underline-offset: 3px;
 }
 
+/* Short tax and matching lines, where people are choosing an amount. */
+.assurances {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.assurances li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--navy-ink);
+    font-weight: 600;
+}
+
+.assurances li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 0.3em;
+    width: 6px;
+    height: 11px;
+    border: solid var(--navy);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+}
+
 /* ---------- Story ---------- */
 
 .block {
@@ -241,6 +272,10 @@
     padding-top: 4px;
 }
 
+.block p:last-child {
+    margin-bottom: 0;
+}
+
 .h2 {
     margin: 0 0 10px;
     font-size: clamp(1.4rem, 2.6vw, 1.75rem);
@@ -249,7 +284,7 @@
 }
 
 .block p {
-    margin: 0;
+    margin: 0 0 14px;
     max-width: 60ch;
     font-size: 1.0625rem;
     line-height: 1.7;

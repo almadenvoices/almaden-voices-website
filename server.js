@@ -1611,7 +1611,7 @@ app.post("/api/paypal/orders/:orderID/capture", async (req, res) => {
                         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #F9FAFB; padding: 0; border-radius: 12px; overflow: hidden;">
                             <div style="background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%); padding: 36px 28px; text-align: center;">
                                 <h1 style="color: #ffffff; margin: 0 0 8px 0; font-size: 28px; font-weight: 700;">Thank You for Your Donation!</h1>
-                                <p style="color: #DBEAFE; margin: 0; font-size: 15px;">Your generosity is empowering young voices.</p>
+                                <p style="color: #DBEAFE; margin: 0; font-size: 15px;">Your gift keeps our workshops free.</p>
                             </div>
                             <div style="background-color: #ffffff; padding: 32px 28px;">
                                 <p style="font-size: 16px; color: #111827; margin-top: 0;">Hi ${donorFirstName || "there"},</p>

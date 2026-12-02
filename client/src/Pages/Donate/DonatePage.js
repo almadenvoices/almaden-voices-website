@@ -216,6 +216,14 @@ export default function DonatePage() {
                         </label>
                     </fieldset>
 
+                    <ul className={s.assurances}>
+                        <li>Tax-deductible. Receipt emailed right away.</li>
+                        <li>
+                            Many Bay Area employers match donations, which would double
+                            this{amount > 0 ? ` to ${money(amount * 2)}` : ""}.
+                        </li>
+                    </ul>
+
                     {amount > 0 && (
                         <label className={s.fee}>
                             <input
@@ -262,25 +270,7 @@ export default function DonatePage() {
 
                 <div className={s.story}>
                     <section className={s.block}>
-                        <h2 className={s.h2}>Why rooms</h2>
-                        <p>
-                            This year we taught <strong>350+ students across 15 sessions</strong>,
-                            all free, mostly out of a garage. A garage works for families who
-                            live nearby. Renting library and community rooms is what lets us
-                            reach families further away.
-                        </p>
-                    </section>
-
-                    <section className={s.block}>
-                        <h2 className={s.h2}>Workshops stay free</h2>
-                        <p>
-                            Every workshop stays free whether or not anyone donates. Your gift
-                            decides how many families we can reach, not who gets to come.
-                        </p>
-                    </section>
-
-                    <section className={s.block}>
-                        <h2 className={s.h2}>Tax-deductible, with a receipt</h2>
+                        <h2 className={s.h2}>Tax-deductible, and often matched</h2>
                         <p>
                             Almaden Voices is a 501(c)(3) nonprofit, EIN 39-4978818. Your
                             donation is tax-deductible, and we email you a receipt as soon as
@@ -292,14 +282,22 @@ export default function DonatePage() {
                                 See our IRS letter
                             </a>
                         </p>
+                        <p>
+                            Many Bay Area employers match donations to nonprofits, so a $100
+                            gift can become $200. Look for Almaden Voices in your company&apos;s
+                            giving portal, or send HR our EIN and your receipt.
+                        </p>
                     </section>
 
                     <section className={s.block}>
-                        <h2 className={s.h2}>Double it with an employer match</h2>
+                        <h2 className={s.h2}>Why rooms, and why it stays free</h2>
                         <p>
-                            Many Bay Area employers match donations to nonprofits. Look for
-                            Almaden Voices in your company&apos;s giving portal, or send HR our
-                            EIN and your receipt.
+                            This year we taught <strong>350+ students across 15 sessions</strong>,
+                            all free, mostly out of a garage. A garage works for families who
+                            live nearby. Renting library and community rooms is what lets us
+                            reach families further away. Every workshop stays free whether or
+                            not anyone donates: your gift decides how many families we can
+                            reach, not who gets to come.
                         </p>
                     </section>
 
