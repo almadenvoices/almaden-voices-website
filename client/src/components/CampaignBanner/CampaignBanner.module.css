@@ -1,0 +1,80 @@
+.banner {
+    position: relative;
+    z-index: 1201;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: var(--navy-deep);
+    color: #FFFFFF;
+    padding: 10px 8px 10px 16px;
+}
+
+.text {
+    flex: 1;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.link {
+    color: #FFFFFF;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+.link:hover,
+.link:focus-visible {
+    color: #FFFFFF;
+    text-decoration-thickness: 2px;
+}
+
+.link:focus-visible,
+.close:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+/* 44px tap target on phones, without making the bar any taller than the text. */
+.close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.close:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+@media (min-width: 768px) {
+    .banner {
+        align-items: center;
+        justify-content: center;
+        padding: 8px 56px;
+    }
+
+    .text {
+        flex: 0 1 auto;
+        text-align: center;
+        font-size: 0.9375rem;
+    }
+
+    .close {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        margin: 0;
+        transform: translateY(-50%);
+    }
+}

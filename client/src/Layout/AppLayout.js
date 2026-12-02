@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-route
 import { HASH_REDIRECTS } from '../data/redirects';
 import { MotionConfig } from 'framer-motion';
 import Navbar from '../components/Navbar/Navbar';
+import CampaignBanner from '../components/CampaignBanner/CampaignBanner';
 import Footer from '../components/Footer/Footer';
 import s from './AppLayout.module.css';
 
@@ -66,6 +67,7 @@ export default function AppLayout() {
         <MotionConfig reducedMotion="user">
             <a href="#main" className="skipLink">Skip to content</a>
             <ScrollManager />
+            <CampaignBanner />
             <Navbar />
             <main id="main" tabIndex={-1} className={s.pageWrap}>
                 <Outlet />
