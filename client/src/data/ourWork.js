@@ -13,9 +13,13 @@
  * Items with no photos render as a text-only card, so the layout never looks
  * broken while images are pending.
  *
- * A NOTE ON WORDING: we describe what we did rather than claiming an
- * institutional relationship. No "partner", no logos, no implied endorsement.
- * Copy is deliberately short — the numbers carry the weight.
+ * A NOTE ON WORDING: in these cards we describe what we did rather than
+ * claiming an institutional relationship. No "partner", no logos, no implied
+ * endorsement. Copy is deliberately short — the numbers carry the weight.
+ * The one place we name sponsors and partners is the home page section, and
+ * only organizations the founder has confirmed (as of 2026-12-02: Mathnasium
+ * of San Jose Almaden as sponsor, the School of Arts and Culture at Mexican
+ * Heritage Plaza as partner).
  */
 
 // Headline numbers for the homepage band. `value` is what the counter counts

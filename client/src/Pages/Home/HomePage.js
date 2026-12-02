@@ -130,6 +130,29 @@ export default function HomePage() {
                 </div>
             </section>
 
+            {/* Sponsors and partners. Names only: add logos here if they send us
+                files and say we can use them. */}
+            <section className={s.backers} aria-labelledby="backers-title">
+                <div className={s.backersInner}>
+                    <h2 id="backers-title" className={s.backersTitle}>Our sponsors and partners</h2>
+                    <p className={s.backersLede}>
+                        Thank you to the local organizations who help us keep our workshops free.
+                    </p>
+                    <dl className={s.backersList}>
+                        <div className={s.backer}>
+                            <dt className={s.backerRole}>Sponsor</dt>
+                            <dd className={s.backerName}>Mathnasium of San Jose Almaden</dd>
+                        </div>
+                        <div className={s.backer}>
+                            <dt className={s.backerRole}>Partner</dt>
+                            <dd className={s.backerName}>
+                                School of Arts and Culture at Mexican Heritage Plaza
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+
             {/* Why we exist: prose beside one large photograph. */}
             <section className={s.story} aria-labelledby="story-title">
                 <figure className={s.storyFigure}>
