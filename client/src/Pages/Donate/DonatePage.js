@@ -1,386 +1,321 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import s from "./Donate.module.css";
-import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
-import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
-import ShieldIcon from "@mui/icons-material/Shield";
-import VerifiedIcon from "@mui/icons-material/Verified";
-import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
-import SendIcon from "@mui/icons-material/Send";
 import usePayPalScript from "../../hooks/usePayPalScript";
-
-/**
- * ====== CONFIG – UPDATE THESE ======
- */
+import usePageMeta from "../../hooks/usePageMeta";
 
 // Use relative URL so it works on both localhost and production
 const API_BASE_URL = "";
 
+// What each amount pays for. Keep in step with the Giving Tuesday email.
+const AMOUNTS = [
+    { value: 25, label: "Covers one workshop: materials, printing and supplies" },
+    { value: 100, label: "Covers a library room booking for one session" },
+    { value: 125, label: "Covers a full workshop, room included" },
+];
+const DEFAULT_AMOUNT = 100;
+
+// PayPal fee: 2.89% + $0.49. Inverse formula ensures the full gift reaches us.
+function feeFor(amount) {
+    if (!amount) return 0;
+    const total = (amount + 0.49) / (1 - 0.0289);
+    return Math.round((total - amount) * 100) / 100;
+}
+
+const money = (n) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
+
 export default function DonatePage() {
-    // Check for pre-filled amount from URL (e.g., /donate?amount=5)
-    const urlParams = new URLSearchParams(window.location.search);
-    const prefilledAmount = Number(urlParams.get("amount"));
+    usePageMeta(
+        "Donate",
+        "Help Almaden Voices raise $1,000 by Friday, December 4 to rent community rooms for free public speaking workshops."
+    );
+    const navigate = useNavigate();
 
-    // amount + frequency
-    const [amount, setAmount] = useState(prefilledAmount > 0 ? prefilledAmount : 50);
-    const [custom, setCustom] = useState(prefilledAmount > 0 && ![10, 25, 50, 100].includes(prefilledAmount) ? String(prefilledAmount) : "");
-    const [freq, setFreq] = useState(prefilledAmount > 0 ? "once" : "monthly"); // 'once' | 'monthly'
+    // A link like /donate?amount=25 pre-selects that amount.
+    const prefilled = Number(new URLSearchParams(window.location.search).get("amount"));
+    const prefilledIsPreset = AMOUNTS.some((a) => a.value === prefilled);
 
-    // cover processing fee
+    const [choice, setChoice] = useState(
+        prefilled > 0 ? (prefilledIsPreset ? prefilled : "other") : DEFAULT_AMOUNT
+    );
+    const [custom, setCustom] = useState(prefilled > 0 && !prefilledIsPreset ? String(prefilled) : "");
     const [coverFee, setCoverFee] = useState(true);
-
-    // "online" = PayPal (handles PayPal wallet + Visa/Mastercard/Amex)
-    // "check"  = offline check by mail
-    const [method, setMethod] = useState("online");
-    const [processing, setProcessing] = useState(false);
-    const [paypalStatus, setPaypalStatus] = useState("");
+    const [message, setMessage] = useState(null); // { tone: "info" | "error", text }
+    const [busy, setBusy] = useState(false);
 
     const { loaded: paypalLoaded, error: paypalError } = usePayPalScript();
 
-    const displayAmount = useMemo(() => {
-        const v = Number(custom || amount);
-        return isFinite(v) && v > 0 ? v : 0;
-    }, [amount, custom]);
+    const amount = useMemo(() => {
+        const v = choice === "other" ? Number(custom) : choice;
+        return Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0;
+    }, [choice, custom]);
+    const fee = feeFor(amount);
+    const charge = coverFee ? Math.round((amount + fee) * 100) / 100 : amount;
 
-    // PayPal fee: 2.89% + $0.49. Inverse formula ensures full amount reaches us.
-    const feeAmount = useMemo(() => {
-        if (!displayAmount) return 0;
-        const total = (displayAmount + 0.49) / (1 - 0.0289);
-        return Math.round((total - displayAmount) * 100) / 100;
-    }, [displayAmount]);
-
-    const chargeAmount = coverFee ? Math.round((displayAmount + feeAmount) * 100) / 100 : displayAmount;
-
-    const handlePreset = (val) => {
-        setCustom("");
-        setAmount(val);
-    };
+    // The PayPal buttons are rendered once; they read the latest amount from
+    // here, so changing the amount doesn't make them flicker and re-draw.
+    const chargeRef = useRef(charge);
+    chargeRef.current = charge;
 
     const onCustomChange = (e) => {
-        const raw = e.target.value.replace(/[^\d.]/g, "");
-        setCustom(raw);
+        setCustom(e.target.value.replace(/[^\d.]/g, ""));
+        setChoice("other");
     };
 
-    /**
-     * Renders PayPal buttons whenever:
-     *  - the SDK is loaded
-     *  - the selected online method is PayPal / card / apple / google
-     *  - the amount or frequency changes
-     *
-     * NOTE: The *actual* funding source (wallet vs card) is chosen
-     * inside the PayPal window; this is still all on PayPal rails.
-     */
     useEffect(() => {
-        if (!paypalLoaded || method !== "online" || !displayAmount) return;
-        if (!window.paypal) return;
-
+        if (!paypalLoaded || !window.paypal) return undefined;
         const container = document.getElementById("paypal-buttons-container");
-        if (!container) return;
+        if (!container) return undefined;
         container.innerHTML = "";
 
-        setPaypalStatus("");
+        const buttons = window.paypal.Buttons({
+            style: { layout: "vertical", shape: "rect", color: "gold", label: "donate", height: 48 },
 
-        // Render without fundingSource — PayPal automatically shows
-        // both "PayPal" and "Debit or Credit Card" buttons
-        window.paypal
-            .Buttons({
-                style: {
-                    layout: "vertical",
-                    shape: "rect",
-                    color: "gold",
-                    label: "paypal"
-                },
+            onClick: (data, actions) => {
+                if (!chargeRef.current) {
+                    setMessage({ tone: "error", text: "Choose an amount first." });
+                    return actions.reject();
+                }
+                setMessage(null);
+                return actions.resolve();
+            },
 
-                createOrder: () => {
-                    setProcessing(true);
-                    return fetch(`${API_BASE_URL}/api/paypal/orders`, {
+            createOrder: async () => {
+                setBusy(true);
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/paypal/orders`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            amount: chargeAmount,
-                            frequency: freq
-                        })
-                    })
-                        .then(async (res) => {
-                            if (!res.ok) {
-                                const body = await res.text();
-                                throw new Error(`Server ${res.status}: ${body}`);
-                            }
-                            return res.json();
-                        })
-                        .then((data) => {
-                            if (!data.id) throw new Error("Missing order id");
-                            return data.id;
-                        })
-                        .catch((err) => {
-                            console.error(err);
-                            setProcessing(false);
-                            alert("PayPal order error: " + err.message);
-                        });
-                },
+                        body: JSON.stringify({ amount: chargeRef.current, frequency: "once" }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.id) throw new Error(data.error || `Server ${res.status}`);
+                    return data.id;
+                } catch (err) {
+                    console.error("Create order failed:", err);
+                    setBusy(false);
+                    setMessage({
+                        tone: "error",
+                        text: "We couldn't start the checkout. Please try again in a moment.",
+                    });
+                    throw err;
+                }
+            },
 
-                onApprove: (data) => {
-                    return fetch(
+            // Only send the donor to the thank-you page once our server has
+            // captured the payment and PayPal reports it COMPLETED. Anything
+            // else stays on this page with an explanation.
+            onApprove: async (data) => {
+                try {
+                    const res = await fetch(
                         `${API_BASE_URL}/api/paypal/orders/${data.orderID}/capture`,
                         { method: "POST" }
-                    )
-                        .then((res) => {
-                            if (!res.ok) throw new Error("Failed to capture order");
-                            return res.json();
-                        })
-                        .then((details) => {
-                            setProcessing(false);
-                            setPaypalStatus("Thank you! Your donation was successful.");
-                            console.log("Capture details:", details);
-                            alert("Thank you! Your donation has been processed successfully.");
-                        })
-                        .catch((err) => {
-                            console.error(err);
-                            setProcessing(false);
-                            alert("There was a problem capturing your payment. Please contact us if this continues.");
-                        });
-                },
-
-                onError: (err) => {
-                    console.error("PayPal error:", err);
-                    setProcessing(false);
-                    alert("PayPal SDK error: " + (err.message || err));
-                },
-
-                onCancel: () => {
-                    setProcessing(false);
-                    setPaypalStatus("You cancelled the PayPal checkout.");
+                    );
+                    if (!res.ok) throw new Error(`Capture failed: ${res.status}`);
+                    const details = await res.json();
+                    const capture = details?.purchase_units?.[0]?.payments?.captures?.[0];
+                    if (details.status !== "COMPLETED" || capture?.status !== "COMPLETED") {
+                        throw new Error(`Capture not completed: ${details.status} / ${capture?.status}`);
+                    }
+                    navigate("/donate/thank-you", {
+                        state: {
+                            donated: true,
+                            firstName: details?.payer?.name?.given_name || "",
+                            email: details?.payer?.email_address || "",
+                        },
+                    });
+                } catch (err) {
+                    console.error(err);
+                    setBusy(false);
+                    setMessage({
+                        tone: "error",
+                        text: "We couldn't confirm your payment. If no receipt arrives in your email within a few minutes, you were not charged. Questions? Email almadenvoices@gmail.com.",
+                    });
                 }
-            })
-            .render("#paypal-buttons-container");
-    }, [paypalLoaded, method, displayAmount, chargeAmount, freq]);
+            },
 
-    function handleCheckSubmit(e) {
-        e.preventDefault();
-        if (!displayAmount) {
-            alert("Please enter a donation amount greater than $0.");
-            return;
-        }
-        alert(
-            `To donate by check:\n\n1. Make your check payable to: Almaden Voices\n2. Amount: $${displayAmount.toFixed(
-                2
-            )}\n3. Email almadenvoices@gmail.com and we'll send you the mailing address.\n\nInclude your email if you'd like a digital receipt.\nThank you for your support!`
-        );
-    }
+            onCancel: () => {
+                setBusy(false);
+                setMessage({ tone: "info", text: "Checkout closed. Nothing was charged." });
+            },
+
+            onError: (err) => {
+                console.error("PayPal error:", err);
+                setBusy(false);
+                setMessage({
+                    tone: "error",
+                    text: "Something went wrong with PayPal. Nothing was charged. Please try again.",
+                });
+            },
+        });
+
+        buttons.render(container).catch((err) => console.error("PayPal render failed:", err));
+        return () => {
+            try {
+                buttons.close();
+            } catch {
+                // Already gone.
+            }
+        };
+    }, [paypalLoaded, navigate]);
 
     return (
-        <main className={s.page}>
-            {/* HERO */}
-            <section className={s.hero}>
-                <div className="container">
-                    <div className={s.heroWrap}>
-                        <div className={s.heroText}>
-                            <h1 className={s.title}>
-                                Fuel a child’s <span className={s.highlight}>voice</span>.
-                            </h1>
-                            <p className={s.sub}>
-                                Your gift helps students overcome stage fright, learn to speak
-                                clearly, and build lifelong confidence through our four-week
-                                public speaking program in Almaden Valley.
-                            </p>
-                            <div className={s.taxBanner}>
-                                <VerifiedIcon className={s.taxBannerIcon} />
-                                <div>
-                                    <p className={s.taxBannerTitle}>Your donation is tax-deductible</p>
-                                    <p className={s.taxBannerBody}>
-                                        Almaden Voices is a registered 501(c)(3) nonprofit
-                                        (EIN: 39-4978818). Every donation is tax-deductible to the
-                                        fullest extent allowed by law, and you&apos;ll get a receipt
-                                        for your records as soon as you give.
-                                    </p>
-                                </div>
-                            </div>
-                            <ul className={s.bullets}>
-                                <li>
-                                    <ShieldIcon /> All online payments are processed securely by
-                                    PayPal.
-                                </li>
-                            </ul>
-                        </div>
+        <div className={s.page}>
+            <div className={s.layout}>
+                <header className={s.intro}>
+                    <p className={s.kicker}>Giving Tuesday, through Friday, December 4</p>
+                    <h1 className={s.title}>Help us teach beyond the garage</h1>
+                    <p className={s.lede}>
+                        We&apos;re raising $1,000 by Friday to rent community rooms, so
+                        families who live further away can come to our free public
+                        speaking workshops.
+                    </p>
+                </header>
 
-                        {/* DONATE CARD */}
-                        <div className={s.giveCard}>
-                            <header className={s.giveHead}>
-                                <VolunteerActivismIcon />
-                                <span>Make a Donation</span>
-                            </header>
+                <section className={s.give} aria-labelledby="give-title">
+                    <h2 id="give-title" className={s.giveTitle}>Choose your gift</h2>
 
-                            <p className={s.taxChip}>
-                                <VerifiedIcon className={s.taxChipIcon} />
-                                <span>
-                                    <strong>Tax-deductible.</strong> 501(c)(3) EIN 39-4978818 — receipt included.
-                                </span>
-                            </p>
+                    <fieldset className={s.amounts}>
+                        <legend className={s.srOnly}>Donation amount</legend>
+                        {AMOUNTS.map((a) => (
+                            <label
+                                key={a.value}
+                                className={`${s.amount} ${choice === a.value ? s.selected : ""}`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="amount"
+                                    className={s.radio}
+                                    checked={choice === a.value}
+                                    onChange={() => setChoice(a.value)}
+                                />
+                                <span className={s.amountValue}>${a.value}</span>
+                                <span className={s.amountLabel}>{a.label}</span>
+                            </label>
+                        ))}
+                        <label className={`${s.amount} ${s.other} ${choice === "other" ? s.selected : ""}`}>
+                            <input
+                                type="radio"
+                                name="amount"
+                                className={s.radio}
+                                checked={choice === "other"}
+                                onChange={() => setChoice("other")}
+                            />
+                            <span className={s.amountLabel}>Another amount</span>
+                            <span className={s.customBox}>
+                                <span aria-hidden="true">$</span>
+                                <input
+                                    inputMode="decimal"
+                                    value={custom}
+                                    onChange={onCustomChange}
+                                    onFocus={() => setChoice("other")}
+                                    aria-label="Another amount, in dollars"
+                                    className={s.customInput}
+                                />
+                            </span>
+                        </label>
+                    </fieldset>
 
-                            {/* frequency */}
-                            <div className={s.freq}>
-                                <button
-                                    type="button"
-                                    className={`${s.freqBtn} ${freq === "once" ? s.active : ""}`}
-                                    onClick={() => setFreq("once")}
-                                >
-                                    One-time
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`${s.freqBtn} ${
-                                        freq === "monthly" ? s.active : ""
-                                    }`}
-                                    onClick={() => setFreq("monthly")}
-                                >
-                                    Monthly
-                                    <span className={s.pill}>Most impact</span>
-                                </button>
-                            </div>
+                    {amount > 0 && (
+                        <label className={s.fee}>
+                            <input
+                                type="checkbox"
+                                checked={coverFee}
+                                onChange={(e) => setCoverFee(e.target.checked)}
+                                className={s.feeCheck}
+                            />
+                            <span>
+                                Add ${fee.toFixed(2)} to cover PayPal&apos;s fee, so all {money(amount)} reaches us
+                            </span>
+                        </label>
+                    )}
 
-                            {/* amount presets */}
-                            <div className={s.presetWrap}>
-                                {[25, 50, 100, 250, 500].map((v) => (
-                                    <button
-                                        type="button"
-                                        key={v}
-                                        className={`${s.preset} ${
-                                            !custom && amount === v ? s.active : ""
-                                        }`}
-                                        onClick={() => handlePreset(v)}
-                                    >
-                                        ${v}
-                                    </button>
-                                ))}
-                                <div className={s.customBox}>
-                                    <span>$</span>
-                                    <input
-                                        inputMode="decimal"
-                                        placeholder="Other"
-                                        value={custom}
-                                        onChange={onCustomChange}
-                                        aria-label="Custom amount"
-                                    />
-                                </div>
-                            </div>
+                    <p className={s.total} aria-live="polite">
+                        {amount > 0 ? (
+                            <>You&apos;re giving <strong>${charge.toFixed(2)}</strong></>
+                        ) : (
+                            "Enter an amount to continue"
+                        )}
+                    </p>
 
-                            {/* cover processing fee */}
-                            {displayAmount > 0 && (
-                                <div
-                                    className={s.coverFee}
-                                    onClick={() => setCoverFee(!coverFee)}
-                                    role="button"
-                                    tabIndex={0}
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={coverFee}
-                                        onChange={(e) => setCoverFee(e.target.checked)}
-                                        className={s.coverFeeCheck}
-                                    />
-                                    <div className={s.coverFeeText}>
-                                        <strong>
-                                            I'll cover the ${feeAmount.toFixed(2)} processing fee so 100% of
-                                            my ${displayAmount} donation reaches Almaden Voices.
-                                        </strong>
-                                        <span className={s.coverFeeDetail}>
-                                            {coverFee
-                                                ? `You'll be charged $${chargeAmount.toFixed(2)} — every dollar of your $${displayAmount} donation goes directly to students.`
-                                                : `Without fee coverage, approximately $${(displayAmount - feeAmount).toFixed(2)} of your $${displayAmount} donation will reach us.`
-                                            }
-                                        </span>
-                                    </div>
-                                </div>
-                            )}
+                    {paypalError ? (
+                        <p className={s.error}>
+                            PayPal didn&apos;t load. Check your connection and refresh the page.
+                        </p>
+                    ) : (
+                        <div id="paypal-buttons-container" className={s.paypal} />
+                    )}
 
-                            {/* payment method toggle */}
-                            <div className={s.methods}>
-                                <button
-                                    type="button"
-                                    className={`${s.method} ${method === "online" ? s.methodActive : ""}`}
-                                    onClick={() => setMethod("online")}
-                                    aria-pressed={method === "online"}
-                                >
-                                    <span className={s.mIcon}><AccountBalanceWalletIcon /></span>
-                                    <span>Pay Online</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`${s.method} ${method === "check" ? s.methodActive : ""}`}
-                                    onClick={() => setMethod("check")}
-                                    aria-pressed={method === "check"}
-                                >
-                                    <span className={s.mIcon}><AttachMoneyIcon /></span>
-                                    <span>Check by Mail</span>
-                                </button>
-                            </div>
+                    {busy && <p className={s.status}>Opening secure checkout…</p>}
+                    {message && (
+                        <p className={message.tone === "error" ? s.error : s.status} role="status">
+                            {message.text}
+                        </p>
+                    )}
 
-                            {method === "online" && (
-                                <p className={s.helper}>
-                                    Pay securely with PayPal, Visa, Mastercard, or other cards — no PayPal account required.
-                                </p>
-                            )}
+                    <p className={s.fine}>
+                        Secure checkout through PayPal. No PayPal account needed: you can pay
+                        with any debit or credit card. Prefer a check?{" "}
+                        <a href="#check" className={s.fineLink}>Here&apos;s how</a>.
+                    </p>
+                </section>
 
-                            {/* ONLINE: PayPal Smart Buttons (shows PayPal + Card automatically) */}
-                            {method === "online" && (
-                                <div className={s.paypalArea}>
-                                    {!displayAmount && (
-                                        <p className={s.helperWarning}>
-                                            Enter a donation amount to enable checkout.
-                                        </p>
-                                    )}
+                <div className={s.story}>
+                    <section className={s.block}>
+                        <h2 className={s.h2}>Why rooms</h2>
+                        <p>
+                            This year we taught <strong>350+ students across 15 sessions</strong>,
+                            all free, mostly out of a garage. A garage works for families who
+                            live nearby. Renting library and community rooms is what lets us
+                            reach families further away.
+                        </p>
+                    </section>
 
-                                    {paypalError && (
-                                        <p className={s.error}>
-                                            {paypalError} Please check your internet connection or
-                                            refresh the page.
-                                        </p>
-                                    )}
+                    <section className={s.block}>
+                        <h2 className={s.h2}>Workshops stay free</h2>
+                        <p>
+                            Every workshop stays free whether or not anyone donates. Your gift
+                            decides how many families we can reach, not who gets to come.
+                        </p>
+                    </section>
 
-                                    {!paypalError && (
-                                        <div id="paypal-buttons-container" className={s.paypalBtns} />
-                                    )}
+                    <section className={s.block}>
+                        <h2 className={s.h2}>Tax-deductible, with a receipt</h2>
+                        <p>
+                            Almaden Voices is a 501(c)(3) nonprofit, EIN 39-4978818. Your
+                            donation is tax-deductible, and we email you a receipt as soon as
+                            you give.{" "}
+                            <a
+                                href="/docs/irs-letter-947-confirmation-of-501c3-status.pdf"
+                                className={s.textLink}
+                            >
+                                See our IRS letter
+                            </a>
+                        </p>
+                    </section>
 
-                                    {paypalStatus && (
-                                        <p className={s.paypalStatus}>{paypalStatus}</p>
-                                    )}
+                    <section className={s.block}>
+                        <h2 className={s.h2}>Double it with an employer match</h2>
+                        <p>
+                            Many Bay Area employers match donations to nonprofits. Look for
+                            Almaden Voices in your company&apos;s giving portal, or send HR our
+                            EIN and your receipt.
+                        </p>
+                    </section>
 
-                                    {processing && (
-                                        <p className={s.processing}>
-                                            <SendIcon fontSize="small" /> Starting secure PayPal
-                                            checkout…
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* OFFLINE: Check by Mail */}
-                            {method === "check" && (
-                                <div style={{
-                                    backgroundColor: '#F9FAFB',
-                                    borderRadius: 12,
-                                    padding: '14px 18px',
-                                    fontSize: 14,
-                                    color: '#374151',
-                                    lineHeight: 1.7,
-                                }}>
-                                    <p style={{ fontWeight: 700, marginBottom: 8 }}>To donate by check:</p>
-                                    <ol style={{ margin: 0, paddingLeft: 20 }}>
-                                        <li>Make your check payable to: <strong>Almaden Voices</strong></li>
-                                        {displayAmount > 0 && <li>Amount: <strong>${displayAmount.toFixed(2)}</strong></li>}
-                                        <li>Email <a href="mailto:almadenvoices@gmail.com" style={{ color: '#1E3A5F', fontWeight: 600 }}>almadenvoices@gmail.com</a> and we&apos;ll send you the mailing address</li>
-                                    </ol>
-                                    <p style={{ marginTop: 8, fontSize: 13, color: '#6B7280' }}>
-                                        Include your email if you'd like a digital receipt. Thank you for your support!
-                                    </p>
-                                </div>
-                            )}
-
-                        </div>
-                    </div>
+                    <section className={s.block} id="check">
+                        <h2 className={s.h2}>Giving by check</h2>
+                        <p>
+                            Make it payable to <strong>Almaden Voices</strong> and email{" "}
+                            <a href="mailto:almadenvoices@gmail.com" className={s.textLink}>
+                                almadenvoices@gmail.com
+                            </a>{" "}
+                            for our mailing address. Include your email with the check if you&apos;d
+                            like a receipt.
+                        </p>
+                    </section>
                 </div>
-            </section>
-
-            {/* IMPACT + OTHER SECTIONS … keep your existing ones here */}
-        </main>
+            </div>
+        </div>
     );
 }

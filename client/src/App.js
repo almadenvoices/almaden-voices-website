@@ -7,6 +7,7 @@ import AboutPage from "./Pages/About/AboutPage";
 import ContactPage from "./Pages/Contact/ContactPage";
 import FAQPage from "./Pages/FAQ/FAQPage";
 import DonatePage from './Pages/Donate/DonatePage';
+import ThankYouPage from './Pages/Donate/ThankYouPage';
 import RegisterPage from './Pages/Register/RegisterPage';
 import CoachingPage from './Pages/Coaching/CoachingPage';
 import ProgramsPage from './Pages/Programs/ProgramsPage';
@@ -44,6 +45,7 @@ export default function App() {
                         <Route path="/register" element={<RegisterPage />} />
                         <Route path="/coaching" element={<CoachingPage />} />
                         <Route path="/donate" element={<DonatePage />} />
+                        <Route path="/donate/thank-you" element={<ThankYouPage />} />
                         <Route path="/faq" element={<FAQPage />} />
                         <Route path="/contact" element={<ContactPage />} />
                         <Route path="*" element={<Navigate to="/" replace />} />

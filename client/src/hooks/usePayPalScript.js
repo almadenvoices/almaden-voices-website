@@ -19,7 +19,7 @@ export default function usePayPalScript() {
             return;
         }
 
-        const src = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&currency=USD&intent=capture`;
+        const src = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&currency=USD&intent=capture&disable-funding=paylater`;
 
         // Another component may already be waiting on the same script.
         const existing = document.querySelector(`script[src="${src}"]`);
