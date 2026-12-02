@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import confetti from "canvas-confetti";
 import usePageMeta from "../../hooks/usePageMeta";
 import s from "./ThankYou.module.css";
+import ShareBlock from "./ShareBlock";
 
 /**
  * Where the donate page sends someone after PayPal reports their payment
@@ -69,7 +70,9 @@ export default function ThankYouPage() {
                     them your receipt and your gift could count twice.
                 </p>
 
-                <Link to="/" className={s.button}>Back to the home page</Link>
+                <ShareBlock />
+
+                <Link to="/" className={s.homeLink}>Back to the home page</Link>
             </div>
         </div>
     );
