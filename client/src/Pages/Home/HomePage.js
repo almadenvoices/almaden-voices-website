@@ -39,6 +39,10 @@ const heroConfig = {
             src: "/images/s3-group-picture.webp",
             alt: "About twenty students and two instructors grin for a group photo under a slide that reads Awards, on the last day of the July 2025 session.",
         },
+        {
+            src: "/images/nno-mayor-mahan-full.webp",
+            alt: "Anjika Bansal and San José Mayor Matt Mahan behind the Almaden Voices table at National Night Out",
+        },
     ],
     autoplayInterval: 6000,
     overlay: { gradient: false, tint: "rgba(10, 22, 40, 0.55)" },
