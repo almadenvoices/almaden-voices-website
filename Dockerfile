@@ -29,6 +29,7 @@ RUN npm ci --omit=dev
 # Copy server code and configuration
 COPY server.js ./
 COPY config.js ./
+COPY emails/ ./emails/
 
 # Copy built React app from build stage
 COPY --from=client-build /app/client/build ./client/build

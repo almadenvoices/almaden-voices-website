@@ -47,3 +47,4 @@ yarn-error.log*
 
 # Full-size camera originals kept locally; the web-sized copies live in client/public
 /media-originals
+receipt-preview.html
