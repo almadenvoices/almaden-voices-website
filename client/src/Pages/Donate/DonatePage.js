@@ -15,11 +15,19 @@ const AMOUNTS = [
 ];
 const DEFAULT_AMOUNT = 100;
 
-// PayPal fee: 2.89% + $0.49. Inverse formula ensures the full gift reaches us.
+// What PayPal charges this account per payment: 3.49% + $0.49 (its standard
+// checkout rate). Checked against a real donation on 2026-12-01: a $15.95
+// payment had a $1.05 fee. If PayPal ever approves the discounted
+// nonprofit rate, change these two numbers.
+const PAYPAL_PERCENT = 0.0349;
+const PAYPAL_FIXED = 0.49;
+
+// The fee to add so that, after PayPal takes its cut, the full gift reaches
+// us. Rounded UP to the cent so rounding can never leave us a penny short.
 function feeFor(amount) {
     if (!amount) return 0;
-    const total = (amount + 0.49) / (1 - 0.0289);
-    return Math.round((total - amount) * 100) / 100;
+    const totalCents = Math.ceil(((amount + PAYPAL_FIXED) / (1 - PAYPAL_PERCENT)) * 100 - 1e-9);
+    return Math.round(totalCents - amount * 100) / 100;
 }
 
 const money = (n) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
