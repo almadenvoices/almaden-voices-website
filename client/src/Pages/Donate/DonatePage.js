@@ -6,11 +6,11 @@ import usePageMeta from "../../hooks/usePageMeta";
 import ProgressBar from "./ProgressBar";
 
 /**
- * ====== UPDATE THIS ONE NUMBER ======
- * Total raised so far for Giving Tuesday, in dollars (no $ sign, no commas).
- * The progress bar stays hidden while this is 0.
+ * The amount raised now comes from the server (/api/donations/total), which
+ * adds up every PayPal donation as it is captured. This number is only a
+ * fallback, shown if that request fails.
  */
-const GIVING_TUESDAY_RAISED = 433.95; // as of Dec 4, 2026: six PayPal donations Dec 1–4
+const GIVING_TUESDAY_RAISED_FALLBACK = 433.95; // as of Dec 4, 2026
 const GIVING_TUESDAY_GOAL = 1000;
 
 // Use relative URL so it works on both localhost and production
@@ -32,6 +32,23 @@ export default function DonatePage() {
         "Help Almaden Voices raise $1,000 by Friday, December 4 to rent community rooms for free public speaking workshops."
     );
     const navigate = useNavigate();
+
+    // Live total for the progress bar; the bar stays hidden until it arrives.
+    const [raised, setRaised] = useState(0);
+    useEffect(() => {
+        let cancelled = false;
+        fetch(`${API_BASE_URL}/api/donations/total`)
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+            .then((d) => {
+                if (!cancelled) setRaised(Math.max(Number(d.raised) || 0, 0));
+            })
+            .catch(() => {
+                if (!cancelled) setRaised(GIVING_TUESDAY_RAISED_FALLBACK);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // A link like /donate?amount=25 pre-selects that amount.
     const prefilled = Number(new URLSearchParams(window.location.search).get("amount"));
@@ -168,7 +185,7 @@ export default function DonatePage() {
                         families who live further away can come to our free public
                         speaking workshops.
                     </p>
-                    <ProgressBar raised={GIVING_TUESDAY_RAISED} goal={GIVING_TUESDAY_GOAL} />
+                    <ProgressBar raised={raised} goal={GIVING_TUESDAY_GOAL} />
                 </header>
 
                 <section className={s.give} aria-labelledby="give-title">

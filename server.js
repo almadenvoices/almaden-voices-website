@@ -108,6 +108,52 @@ const refreshCoachingFromGCS = () =>
 const refreshCoachingWaitlistFromGCS = () =>
     refreshFromGCS(COACHING_WAITLIST_GCS_FILE, coachingWaitlistPath(), "coaching waitlist");
 
+// ---------- Donation total (powers the progress bar on the Donate page) ----------
+// Every completed donation is saved as its own small file in GCS, named by its
+// PayPal order ID, with the amount kept in the file's metadata. One file per
+// donation means two instances can never overwrite each other, and a retried
+// capture just rewrites the same file instead of counting twice. Amounts only:
+// no names or emails are stored here.
+const DONATIONS_PREFIX = "donations/";
+// Donations from this moment on count toward the bar (Dec 1, 2026, Pacific).
+const CAMPAIGN_START = new Date("2026-12-01T08:00:00Z");
+const DONATION_TOTAL_CACHE_MS = 60 * 1000;
+let donationTotalCache = null; // { raised, at }
+
+async function recordDonation(orderID, amount, currency) {
+    if (!(amount > 0) || currency !== "USD") return;
+    try {
+        const safeId = String(orderID).replace(/[^A-Za-z0-9_-]/g, "");
+        await storage.bucket(GCS_BUCKET).file(`${DONATIONS_PREFIX}${safeId}.json`).save(
+            JSON.stringify({ orderID: safeId, amount, at: new Date().toISOString() }),
+            {
+                contentType: "application/json",
+                metadata: { metadata: { amount: amount.toFixed(2), at: new Date().toISOString() } }
+            }
+        );
+        donationTotalCache = null; // show the new gift on the next page load
+    } catch (err) {
+        console.error("Error recording donation for progress bar:", err.message);
+    }
+}
+
+async function getDonationTotal() {
+    if (donationTotalCache && Date.now() - donationTotalCache.at < DONATION_TOTAL_CACHE_MS) {
+        return donationTotalCache.raised;
+    }
+    const [files] = await storage.bucket(GCS_BUCKET).getFiles({ prefix: DONATIONS_PREFIX });
+    let cents = 0;
+    for (const f of files) {
+        const meta = (f.metadata && f.metadata.metadata) || {};
+        const at = new Date(meta.at || 0);
+        const amount = Number(meta.amount);
+        if (at >= CAMPAIGN_START && amount > 0) cents += Math.round(amount * 100);
+    }
+    const raised = cents / 100;
+    donationTotalCache = { raised, at: Date.now() };
+    return raised;
+}
+
 async function downloadCoachingWaitlistFromGCS() {
     await downloadFromGCS(COACHING_WAITLIST_GCS_FILE, coachingWaitlistPath(), "coaching waitlist");
 }
@@ -1556,6 +1602,17 @@ app.post("/api/coaching/waitlist", async (req, res) => {
     }
 });
 
+app.get("/api/donations/total", async (_req, res) => {
+    try {
+        const raised = await getDonationTotal();
+        res.set("Cache-Control", "no-store");
+        res.json({ raised });
+    } catch (err) {
+        console.error("Donation total error:", err.message);
+        res.status(500).json({ error: "Could not load total" });
+    }
+});
+
 app.post("/api/paypal/orders", async (req, res) => {
     try {
         const { amount, frequency } = req.body;
@@ -1600,6 +1657,10 @@ app.post("/api/paypal/orders/:orderID/capture", async (req, res) => {
 
             // What the donor paid, as PayPal recorded it.
             const amountPaid = Number((captureDetails.amount && captureDetails.amount.value) || 0);
+
+            if (captureDetails.status === "COMPLETED") {
+                await recordDonation(orderID, amountPaid, currency);
+            }
 
             if (emailTransporter) {
                 // Receipt email to donor
