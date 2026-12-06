@@ -224,7 +224,7 @@ export default function AboutPage() {
                         </p>
                         <p>
                             Volunteers and donations keep it running. Families and neighbors have given
-                            $1,710 so far, and the fees from one-on-one coaching go back into the
+                            $2,400 so far, and the fees from one-on-one coaching go back into the
                             workshops.
                         </p>
                         <p>
