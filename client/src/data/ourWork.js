@@ -26,8 +26,8 @@
 // up to; keep it a plain number. These are the site-wide figures: if one
 // changes, also check the Impact page metrics and the Volunteer page intro.
 export const headlineStats = [
-    { value: 350, label: "students taught", note: "Since our first class in April 2025" },
-    { value: 15, label: "sessions run", note: "Workshops, camps and debate classes" },
+    { value: 375, label: "students taught", note: "Since our first class in April 2025" },
+    { value: 17, label: "sessions run", note: "Workshops, camps and debate classes" },
     { value: 5, label: "countries", note: "US, Canada, India, Singapore and Kenya" },
     { value: 300, label: "people in one audience", note: "When our summer camp students MC'd a two-hour show" },
 ];

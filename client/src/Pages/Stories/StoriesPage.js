@@ -27,7 +27,7 @@ function PastSessions() {
             <div className={p.inner}>
                 <h2 id="past-title" className={p.h2}>Past sessions</h2>
                 <p className={p.lede}>
-                    Photos from {pastSessions.length} of our 15 sessions, newest first. Pick one to see it.
+                    Photos from {pastSessions.length} of our 17 sessions, newest first. Pick one to see it.
                 </p>
 
                 <div className={s.chooser} role="group" aria-label="Choose a session">

@@ -299,7 +299,7 @@ export default function VolunteerPage() {
                     {/* h2: this now sits inside the Get involved page, which has the h1. */}
                     <h2 className={s.heroTitle}>Volunteer with us</h2>
                     <p className={s.heroSub}>
-                        Almaden Voices is a San José 501(c)(3) that has taught free public speaking to 350
+                        Almaden Voices is a San José 501(c)(3) that has taught free public speaking to 375
                         students since April 2025. We&apos;re growing, and we&apos;re looking for volunteers
                         who want to help more kids find their voices.
                     </p>

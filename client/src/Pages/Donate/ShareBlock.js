@@ -4,7 +4,7 @@ import s from "./ThankYou.module.css";
 // Evergreen on purpose: no goal, no deadline. This page outlives the
 // Giving Tuesday campaign and shouldn't need an expiry date of its own.
 const MESSAGE =
-    "I just donated to Almaden Voices, a student-run nonprofit in San José that teaches free public speaking workshops to kids. They've taught 350+ students and have never charged a family. almadenvoices.org/donate";
+    "I just donated to Almaden Voices, a student-run nonprofit in San José that teaches free public speaking workshops to kids. They've taught 375+ students and have never charged a family. almadenvoices.org/donate";
 
 const canShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 

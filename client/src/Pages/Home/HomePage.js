@@ -79,7 +79,7 @@ function Stars({ rating }) {
 export default function HomePage() {
     usePageMeta(
         null,
-        "Almaden Voices is a San José nonprofit teaching kids and teens public speaking and debate. 350 students in 15 sessions across five countries, and the workshops are free."
+        "Almaden Voices is a San José nonprofit teaching kids and teens public speaking and debate. 375 students in 17 sessions across five countries, and the workshops are free."
     );
 
     const missionVideoRef = useRef(null);
@@ -184,7 +184,7 @@ export default function HomePage() {
                         and plenty of the kids sign up for the next session.
                     </p>
                     <p>
-                        Since then we've taught 350 students across 15 sessions. Most of them live here
+                        Since then we've taught 375 students across 17 sessions. Most of them live here
                         in San José. Others joined online from Canada, India, Singapore and Kenya.
                     </p>
                     <p>

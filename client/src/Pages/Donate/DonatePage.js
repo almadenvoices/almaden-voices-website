@@ -294,7 +294,7 @@ export default function DonatePage() {
                     <section className={s.block}>
                         <h2 className={s.h2}>Why rooms, and why it stays free</h2>
                         <p>
-                            This year we taught <strong>350+ students across 15 sessions</strong>,
+                            This year we taught <strong>375+ students across 17 sessions</strong>,
                             all free, mostly out of a garage. A garage works for families who
                             live nearby. Renting library and community rooms is what lets us
                             reach families further away. Every workshop stays free whether or

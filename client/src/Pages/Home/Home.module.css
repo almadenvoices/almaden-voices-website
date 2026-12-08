@@ -150,7 +150,7 @@
 }
 
 /* The number reads first visually; the label stays first in the markup so a
-   screen reader hears "students taught, 350". */
+   screen reader hears "students taught, 375". */
 .statValue {
     order: -1;
     margin: 0;
