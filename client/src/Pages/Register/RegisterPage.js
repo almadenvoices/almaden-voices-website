@@ -1,29 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import EventIcon from "@mui/icons-material/Event";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import GroupsIcon from "@mui/icons-material/Groups";
-import PlaceIcon from "@mui/icons-material/Place";
-import PersonIcon from "@mui/icons-material/Person";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
-import EventSeatIcon from "@mui/icons-material/EventSeat";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import s from "./Register.module.css";
 import { T, t, Bi, LANG_STORAGE_KEY, DEFAULT_LANG } from "../../i18n/registerText";
-import { upcomingSessions } from "../../data/sessions";
 
 /**
- * The Register page is a list of upcoming workshops. It collects nothing:
- * families register on AniSetu, and each session links to its page there.
- *
- * To add or remove a session, edit client/src/data/sessions.js.
- * One-on-one coaching is booked on its own page, /coaching.
+ * The Register page sends families to AniSetu. It lists no workshops itself:
+ * families search for "Almaden Voices" on anisetu.com and our latest
+ * workshops come up there. One-on-one coaching is booked on /coaching.
  */
-
-// Wraps a session field and its Spanish twin into the {en, es} shape <Bi> wants.
-// A session with no Spanish for a field shows the English in both modes.
-const bi = (en, es) => ({ en: en || "", es: es || en || "" });
 
 export default function RegisterPage() {
     const navigate = useNavigate();
@@ -53,8 +39,6 @@ export default function RegisterPage() {
             navigate("/coaching", { replace: true });
         }
     }, [navigate]);
-
-    const sessions = upcomingSessions.filter(ses => ses && ses.title);
 
     return (
         <div className={s.page}>
@@ -96,75 +80,18 @@ export default function RegisterPage() {
                     <section className={s.how} aria-labelledby="how-title">
                         <h2 id="how-title"><Bi entry={T.howTitle} lang={lang} /></h2>
                         <p><Bi entry={T.howBody} lang={lang} block /></p>
-                        <p className={s.policyLine}>
+                        <p className={s.searchTip}><Bi entry={T.searchTip} lang={lang} block /></p>
+                        <a className={s.registerBtn} href="https://www.anisetu.com" target="_blank" rel="noopener noreferrer">
+                            {t(T.goBtn, lang)} <OpenInNewIcon fontSize="small" aria-hidden="true" />
+                            <span className={s.visuallyHidden}>{t(T.newTab, lang)}</span>
+                        </a>
+                        <p className={`${s.policyLine} ${s.policyAfterBtn}`}>
                             {t(T.policyPrefix, lang)}{" "}
                             <a className={s.link} href="/docs/privacy-policy.html" target="_blank" rel="noopener noreferrer">{t(T.privacyPolicy, lang)}</a>{" "}
                             {t(T.and, lang)}{" "}
                             <a className={s.link} href="/docs/terms-of-service.html" target="_blank" rel="noopener noreferrer">{t(T.termsOfService, lang)}</a>.
                         </p>
                     </section>
-
-                    {sessions.length > 0 ? (
-                        <ul className={s.sessions}>
-                            {sessions.map((ses, i) => (
-                                <li key={ses.anisetuUrl || ses.title + i} className={s.session}>
-                                    <h2 className={s.sessionTitle}><Bi entry={bi(ses.title, ses.titleEs)} lang={lang} block /></h2>
-                                    {ses.description && (
-                                        <p className={s.sessionDesc}><Bi entry={bi(ses.description, ses.descriptionEs)} lang={lang} block /></p>
-                                    )}
-                                    <dl className={s.facts}>
-                                        {ses.dates && <div className={s.fact}>
-                                            <CalendarMonthIcon fontSize="small" aria-hidden="true" />
-                                            <dt className={s.visuallyHidden}>{t(T.when, lang)}</dt>
-                                            <dd style={{ margin: 0 }}><Bi entry={bi(ses.dates, ses.datesEs)} lang={lang} block /></dd>
-                                        </div>}
-                                        {ses.times && <div className={s.fact}>
-                                            <AccessTimeIcon fontSize="small" aria-hidden="true" />
-                                            <dt className={s.visuallyHidden}>{t(T.time, lang)}</dt>
-                                            <dd style={{ margin: 0 }}><Bi entry={bi(ses.times, ses.timesEs)} lang={lang} block /></dd>
-                                        </div>}
-                                        {ses.ages && <div className={s.fact}>
-                                            <GroupsIcon fontSize="small" aria-hidden="true" />
-                                            <dt className={s.visuallyHidden}>{t(T.ages, lang)}</dt>
-                                            <dd style={{ margin: 0 }}><Bi entry={bi(ses.ages, ses.agesEs)} lang={lang} block /></dd>
-                                        </div>}
-                                        {ses.location && <div className={s.fact}>
-                                            <PlaceIcon fontSize="small" aria-hidden="true" />
-                                            <dt className={s.visuallyHidden}>{t(T.where, lang)}</dt>
-                                            <dd style={{ margin: 0 }}><Bi entry={bi(ses.location, ses.locationEs)} lang={lang} block /></dd>
-                                        </div>}
-                                        {ses.instructor && <div className={s.fact}>
-                                            <PersonIcon fontSize="small" aria-hidden="true" />
-                                            <dt className={s.visuallyHidden}>{t(T.instructor, lang)}</dt>
-                                            <dd style={{ margin: 0 }}><Bi entry={T.instructorPrefix} lang={lang} /> {ses.instructor}</dd>
-                                        </div>}
-                                        {ses.price && <div className={s.fact}>
-                                            <LocalOfferIcon fontSize="small" aria-hidden="true" />
-                                            <dt className={s.visuallyHidden}>{t(T.price, lang)}</dt>
-                                            <dd style={{ margin: 0 }}><Bi entry={bi(ses.price, ses.priceEs)} lang={lang} /></dd>
-                                        </div>}
-                                        {ses.spots && <div className={s.fact}>
-                                            <EventSeatIcon fontSize="small" aria-hidden="true" />
-                                            <dt className={s.visuallyHidden}>{t(T.spots, lang)}</dt>
-                                            <dd style={{ margin: 0 }}><Bi entry={bi(ses.spots, ses.spotsEs)} lang={lang} /></dd>
-                                        </div>}
-                                    </dl>
-                                    {ses.anisetuUrl && (
-                                        <a className={s.registerBtn} href={ses.anisetuUrl} target="_blank" rel="noopener noreferrer">
-                                            {t(T.registerBtn, lang)} <OpenInNewIcon fontSize="small" aria-hidden="true" />
-                                            <span className={s.visuallyHidden}>{t(T.newTab, lang)}</span>
-                                        </a>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <section className={s.empty} aria-labelledby="empty-title">
-                            <h2 id="empty-title"><Bi entry={T.emptyTitle} lang={lang} block /></h2>
-                            <p><Bi entry={T.emptyBody} lang={lang} block /></p>
-                            <p><a className={s.link} href="#footer-email">{t(T.emptyLink, lang)}</a></p>
-                        </section>
-                    )}
 
                     <p className={s.coachingNote}>
                         {t(T.coachingPrefix, lang)}{" "}

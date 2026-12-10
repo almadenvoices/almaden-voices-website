@@ -266,3 +266,14 @@
         grid-template-columns: 1fr 1fr;
     }
 }
+
+/* "Search for Almaden Voices" line and the button under it */
+.how p.searchTip {
+    font-weight: 600;
+    color: #1E3A5F;
+    margin-bottom: 14px;
+}
+
+.how p.policyAfterBtn {
+    margin-top: 16px;
+}
