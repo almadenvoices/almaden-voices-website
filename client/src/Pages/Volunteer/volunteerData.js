@@ -39,7 +39,7 @@ export const POSITIONS = [
         summary: "You'll reach out to nonprofits and other organizations to find partnerships where we can teach.",
         intro: "This role is for someone who enjoys starting conversations, building relationships, and helping us find new communities where we can teach.",
         doing: [
-            "Research nonprofits, community centers, libraries, and youth organizations that could host a free workshop",
+            "Research nonprofits, community centers, libraries, and youth organizations that could host a free or low cost workshop",
             "Reach out by email and phone to introduce Almaden Voices and propose a partnership",
             "Follow up and send emails. Most partnerships happen on the third email, not the first",
             "Keep a shared spreadsheet of who's been contacted, what they said, and next steps",
@@ -54,8 +54,8 @@ export const POSITIONS = [
     {
         id: "grants",
         title: "Grants Researcher",
-        summary: "Funding is what turns free workshops into something we can run all year. This role finds the money.",
-        intro: "This role helps us find the funding that allows Almaden Voices to offer more free workshops throughout the year.",
+        summary: "Funding is what turns free or low cost workshops into something we can run all year. This role finds the money.",
+        intro: "This role helps us find the funding that allows Almaden Voices to offer more free or low cost workshops throughout the year.",
         doing: [
             "Search for grant opportunities that fit a small youth-education nonprofit in Santa Clara County",
             "Build and maintain a spreadsheet of opportunities: funder, amount, deadline, eligibility, status",
@@ -74,7 +74,7 @@ export const POSITIONS = [
         id: "donor-outreach",
         title: "Donor Outreach & Thank-Yous",
         summary: "The families we've already taught are the people most likely to give. This role is how we ask.",
-        intro: "Our families, donors, and volunteers make our work possible. This role helps us build those relationships by thanking people for their support and inviting them to help us continue providing free workshops.",
+        intro: "Our families, donors, and volunteers make our work possible. This role helps us build those relationships by thanking people for their support and inviting them to help us continue providing free or low cost workshops.",
         doing: [
             "Write and send handwritten thank-you cards to past families, donors, and volunteers",
             "Call families who've been through a workshop and ask whether they'd support the next one",

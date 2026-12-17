@@ -35,7 +35,7 @@ const STEPS = [
 export default function GetInvolvedPage() {
     usePageMeta(
         "Get involved",
-        "Start an Almaden Voices chapter at your school or in your town, volunteer with us, or host a free public speaking workshop. Chapter applications are open."
+        "Start an Almaden Voices chapter at your school or in your town, volunteer with us, or host a free or low cost public speaking workshop. Chapter applications are open."
     );
 
     return (
@@ -55,7 +55,7 @@ export default function GetInvolvedPage() {
                             Start an Almaden Voices chapter where you live.
                         </h2>
                         <p className={s.chapterLead}>
-                            Bring free public speaking workshops to kids at your school or in your town.
+                            Bring free or low cost public speaking workshops to kids at your school or in your town.
                             You lead it with your own team. We give you the curriculum, the training and a
                             nonprofit to work under.
                         </p>
@@ -86,7 +86,7 @@ export default function GetInvolvedPage() {
                     <div className={p.prose}>
                         <p>
                             A chapter is part of our 501(c)(3), set up at your school or in your community
-                            and led by you. You organize free public speaking workshops for kids nearby,
+                            and led by you. You organize free or low cost public speaking workshops for kids nearby,
                             using our curriculum and resources, with registration through AniSetu.
                         </p>
                     </div>

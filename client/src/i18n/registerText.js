@@ -21,8 +21,8 @@ export const T = {
     heroBadge: { en: "Upcoming Workshops", es: "Próximos talleres" },
     heroTitle: { en: "Register for a Workshop", es: "Inscríbase en un taller" },
     heroSub: {
-        en: "Our group workshops are free. You'll find them all on AniSetu.",
-        es: "Nuestros talleres grupales son gratuitos. Los encontrará todos en AniSetu.",
+        en: "Our group workshops are free or low cost. You'll find them all on AniSetu.",
+        es: "Nuestros talleres grupales son gratuitos o de bajo costo. Los encontrará todos en AniSetu.",
     },
 
     // ---- How registration works ----

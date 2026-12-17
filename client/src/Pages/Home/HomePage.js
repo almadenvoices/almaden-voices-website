@@ -10,7 +10,7 @@ import s from "./Home.module.css";
 const heroConfig = {
     title: "Find your voice. Inspire others.",
     subtitle:
-        "Almaden Voices is a nonprofit in San José that teaches kids and teens to speak in front of an audience. Our workshops are free.",
+        "Almaden Voices is a nonprofit in San José that teaches kids and teens to speak in front of an audience. Our workshops are free or low cost.",
     ctas: [
         {
             label: "Register for a workshop",
@@ -79,7 +79,7 @@ function Stars({ rating }) {
 export default function HomePage() {
     usePageMeta(
         null,
-        "Almaden Voices is a San José nonprofit teaching kids and teens public speaking and debate. 375 students in 17 sessions across five countries, and the workshops are free."
+        "Almaden Voices is a San José nonprofit teaching kids and teens public speaking and debate. 375+ students in 17 workshops across five countries, and the workshops are free or low cost."
     );
 
     const missionVideoRef = useRef(null);
@@ -119,6 +119,7 @@ export default function HomePage() {
                                 <dt className={s.statLabel}>{stat.label}</dt>
                                 <dd className={s.statValue}>
                                     <StatCounter value={stat.value} />
+                                    {stat.suffix}
                                 </dd>
                                 <dd className={s.statNote}>{stat.note}</dd>
                             </div>
@@ -136,7 +137,7 @@ export default function HomePage() {
                 <div className={s.backersInner}>
                     <h2 id="backers-title" className={s.backersTitle}>Our sponsors and partners</h2>
                     <p className={s.backersLede}>
-                        Thank you to the local organizations who help us keep our workshops free.
+                        Thank you to the local organizations who help us keep our workshops free or low cost.
                     </p>
                     <dl className={s.backersList}>
                         <div className={s.backer}>
@@ -184,11 +185,11 @@ export default function HomePage() {
                         and plenty of the kids sign up for the next session.
                     </p>
                     <p>
-                        Since then we've taught 375 students across 17 sessions. Most of them live here
+                        Since then we've taught 375+ students across 17 workshops. Most of them live here
                         in San José. Others joined online from Canada, India, Singapore and Kenya.
                     </p>
                     <p>
-                        Our workshops are free. One-on-one coaching costs $25 online or $30 in person,
+                        Our workshops are free or low cost. One-on-one coaching costs $25 online or $30 in person,
                         and that money goes back into the workshops.
                     </p>
                 </div>

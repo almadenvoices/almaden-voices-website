@@ -174,7 +174,7 @@ function WorkItem({ item, flip }) {
 export default function AboutPage() {
     usePageMeta(
         "About",
-        "How Almaden Voices started, where we've taught, and the students and board who run it. A San José 501(c)(3) teaching kids and teens public speaking for free."
+        "How Almaden Voices started, where we've taught, and the students and board who run it. A San José 501(c)(3) teaching kids and teens public speaking, free or low cost."
     );
     const [missing, setMissing] = useState({});
     const markMissing = (name) => () => setMissing((prev) => ({ ...prev, [name]: true }));
@@ -207,7 +207,7 @@ export default function AboutPage() {
                         <p>
                             Almaden Voices is a registered 501(c)(3) nonprofit in San José (EIN
                             39-4978818). We teach public speaking and debate to kids from kindergarten
-                            through 9th grade, and our workshops are free.
+                            through 9th grade, and our workshops are free or low cost.
                         </p>
                         <p>
                             Anjika Bansal started it in April 2025 with one eight-week class for

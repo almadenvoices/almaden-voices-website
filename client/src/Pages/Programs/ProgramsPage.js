@@ -45,7 +45,7 @@ const INTERVIEW_TOPICS = [
 export default function ProgramsPage() {
     usePageMeta(
         "Programs",
-        "Free public speaking workshops for kids, the Debate Booster course, one-on-one coaching, and free interview preparation for teens and young adults, from Almaden Voices in San José."
+        "Free or low cost public speaking workshops for kids, the Debate Booster course, one-on-one coaching, and free interview preparation for teens and young adults, from Almaden Voices in San José."
     );
 
     const showTestimonial = SHOW_INTERVIEW_TESTIMONIAL && INTERVIEW_TESTIMONIAL.quote.trim();
@@ -54,7 +54,7 @@ export default function ProgramsPage() {
         <>
             <PageHeader
                 title="Programs"
-                intro="Free workshops for kids, a short course in debate, one-on-one coaching, and help getting ready for an interview."
+                intro="Free or low cost workshops for kids, a short course in debate, one-on-one coaching, and help getting ready for an interview."
             />
             <SubNav pageKey="programs" />
 
@@ -66,7 +66,7 @@ export default function ProgramsPage() {
                         <p className={p.lede}>
                             Our main program. Small groups of kids, kindergarten through 9th grade,
                             practice in front of each other until talking to a room feels normal. Every
-                            workshop is free and ends with each student giving a speech to their family.
+                            workshop is free or low cost and ends with each student giving a speech to their family.
                         </p>
                         <div className={p.prose}>
                             <p>
@@ -160,8 +160,8 @@ export default function ProgramsPage() {
                             group allows.
                         </p>
                         <p>
-                            It costs $25 online or $30 in person. It's the one thing we charge for, and the
-                            money pays for our free workshops.
+                            It costs $25 online or $30 in person, and the money pays for our free or low
+                            cost workshops.
                         </p>
                         <p>Book a slot on our coaching page and we'll email you to set a time.</p>
                     </div>
@@ -185,7 +185,7 @@ export default function ProgramsPage() {
                                 We work one-on-one with teens and young adults getting ready for college
                                 admissions interviews, scholarship interviews, and first jobs. This year that
                                 included a university graduate in Kenya preparing for her first interview.
-                                It's free, like everything else we do.
+                                It's free.
                             </p>
                         </div>
                         <div>

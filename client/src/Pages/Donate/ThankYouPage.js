@@ -47,8 +47,8 @@ export default function ThankYouPage() {
                     Thank you{firstName ? `, ${firstName}` : ""}.
                 </h1>
                 <p className={s.lede}>
-                    Your gift goes toward renting community rooms, so we can bring free
-                    public speaking workshops to families who live further away.
+                    Your gift goes toward renting community rooms, so we can bring free or low
+                    cost public speaking workshops to families who live further away.
                 </p>
 
                 <div className={s.receipt}>

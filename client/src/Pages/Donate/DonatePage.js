@@ -3,15 +3,6 @@ import { useNavigate } from "react-router-dom";
 import s from "./Donate.module.css";
 import usePayPalScript from "../../hooks/usePayPalScript";
 import usePageMeta from "../../hooks/usePageMeta";
-import ProgressBar from "./ProgressBar";
-
-/**
- * The amount raised now comes from the server (/api/donations/total), which
- * adds up every PayPal donation as it is captured. This number is only a
- * fallback, shown if that request fails.
- */
-const GIVING_TUESDAY_RAISED_FALLBACK = 433.95; // as of Dec 4, 2026
-const GIVING_TUESDAY_GOAL = 1000;
 
 // Use relative URL so it works on both localhost and production
 const API_BASE_URL = "";
@@ -45,26 +36,9 @@ const money = (n) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
 export default function DonatePage() {
     usePageMeta(
         "Donate",
-        "Help Almaden Voices raise $1,000 by Friday, December 4 to rent community rooms for free public speaking workshops."
+        "Donate to Almaden Voices, a San José 501(c)(3). Donations go toward booking community spaces for our public speaking workshops."
     );
     const navigate = useNavigate();
-
-    // Live total for the progress bar; the bar stays hidden until it arrives.
-    const [raised, setRaised] = useState(0);
-    useEffect(() => {
-        let cancelled = false;
-        fetch(`${API_BASE_URL}/api/donations/total`)
-            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-            .then((d) => {
-                if (!cancelled) setRaised(Math.max(Number(d.raised) || 0, 0));
-            })
-            .catch(() => {
-                if (!cancelled) setRaised(GIVING_TUESDAY_RAISED_FALLBACK);
-            });
-        return () => {
-            cancelled = true;
-        };
-    }, []);
 
     // A link like /donate?amount=25 pre-selects that amount.
     const prefilled = Number(new URLSearchParams(window.location.search).get("amount"));
@@ -198,14 +172,12 @@ export default function DonatePage() {
         <div className={s.page}>
             <div className={s.layout}>
                 <header className={s.intro}>
-                    <p className={s.kicker}>Giving Tuesday, through Friday, December 4</p>
                     <h1 className={s.title}>Help us teach beyond the garage</h1>
                     <p className={s.lede}>
-                        We&apos;re raising $1,000 by Friday to rent community rooms, so
-                        families who live further away can come to our free public
-                        speaking workshops.
+                        This Giving Tuesday, families raised $484, enough to run four
+                        workshops in community spaces across San José. Donations are
+                        still open and go toward booking more.
                     </p>
-                    <ProgressBar raised={raised} goal={GIVING_TUESDAY_GOAL} />
                 </header>
 
                 <section className={s.give} aria-labelledby="give-title">
@@ -326,13 +298,13 @@ export default function DonatePage() {
                     </section>
 
                     <section className={s.block}>
-                        <h2 className={s.h2}>Why rooms, and why it stays free</h2>
+                        <h2 className={s.h2}>Why rooms, and why it stays affordable</h2>
                         <p>
-                            This year we taught <strong>375+ students across 17 sessions</strong>,
-                            all free, mostly out of a garage. A garage works for families who
+                            This year we taught <strong>375+ students across 17 workshops</strong>,
+                            all free or low cost, mostly out of a garage. A garage works for families who
                             live nearby. Renting library and community rooms is what lets us
-                            reach families further away. Every workshop stays free whether or
-                            not anyone donates: your gift decides how many families we can
+                            reach families further away. Our workshops stay free or low cost
+                            whether or not anyone donates: your gift decides how many families we can
                             reach, not who gets to come.
                         </p>
                     </section>

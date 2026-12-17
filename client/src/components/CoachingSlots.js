@@ -475,7 +475,7 @@ export default function CoachingSlots() {
             <div className={c.intro}>
                 <h3 className={c.introTitle}>One-on-one coaching</h3>
                 <p className={c.introBody}>
-                    An hour of focused, personal coaching for students ages 5 to 14. We work on
+                    An hour of focused, personal coaching. We work on
                     whatever your student needs most — a speech they&apos;re preparing, a class
                     presentation, stage nerves, or building confidence from scratch.
                 </p>
@@ -491,7 +491,7 @@ export default function CoachingSlots() {
                 </p>
                 <p className={c.introNote}>
                     <strong>${prices.online} online · ${prices.inPerson} in person.</strong>{" "}
-                    Every dollar goes back into funding our free workshops.
+                    Every dollar goes back into funding our free or low cost workshops.
                 </p>
             </div>
 
