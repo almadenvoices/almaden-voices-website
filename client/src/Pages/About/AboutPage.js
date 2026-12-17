@@ -7,10 +7,35 @@ import { ourWork, featuredWork } from "../../data/ourWork";
 import p from "../../styles/page.module.css";
 import s from "./About.module.css";
 
-// Turn on once there's press coverage to list. Also un-hide "press" in
-// data/siteNav.js. Each item: { outlet, title, date, href }.
-const SHOW_PRESS = false;
-const PRESS = [];
+// Press coverage. The "press" entry in data/siteNav.js must stay un-hidden
+// while this is on. Each item: { outlet, href } plus either a headline and
+// date (only where the article gives them) or plain link text. Never invent
+// a headline or quote.
+const SHOW_PRESS = true;
+const PRESS = [
+    {
+        outlet: "The Mercury News",
+        title: "Leland High senior takes public speaking lessons from garage to global nonprofit",
+        date: "October 20, 2026",
+        href: "https://www.mercurynews.com/2026/10/20/leland-high-senior-takes-public-speaking-lessons-from-garage-to-global-nonprofit/",
+    },
+    {
+        outlet: "East Bay Times",
+        title: "Leland High senior takes public speaking lessons from garage to global nonprofit",
+        date: "October 20, 2026",
+        href: "https://www.eastbaytimes.com/2026/10/20/leland-high-senior-takes-public-speaking-lessons-from-garage-to-global-nonprofit/",
+    },
+    {
+        outlet: "Almaden Times",
+        linkText: "Read the issue",
+        href: "https://timesmedia.pageflip.site/editions/AT24832",
+    },
+    {
+        outlet: "Evergreen Times",
+        linkText: "Read the issue",
+        href: "https://timesmedia.pageflip.site/editions/ET69538",
+    },
+];
 
 const founder = {
     name: "Anjika Bansal",
@@ -342,7 +367,7 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* ---------- Press: hidden until there's coverage ---------- */}
+            {/* ---------- Press ---------- */}
             {SHOW_PRESS && PRESS.length > 0 && (
                 <section id="press" className={`${p.section} ${p.ruled}`} aria-labelledby="press-title">
                     <div className={p.narrow}>
@@ -350,8 +375,12 @@ export default function AboutPage() {
                         <ul className={s.pressList}>
                             {PRESS.map((item) => (
                                 <li key={item.href}>
-                                    <a href={item.href} target="_blank" rel="noopener noreferrer">{item.title}</a>
-                                    <span className={p.small}> {item.outlet}, {item.date}</span>
+                                    <strong className={s.pressOutlet}>{item.outlet}</strong>
+                                    {/* eslint-disable-next-line react/jsx-no-target-blank -- noopener only, as asked */}
+                                    <a href={item.href} target="_blank" rel="noopener">
+                                        {item.title || item.linkText}
+                                    </a>
+                                    {item.date && <span className={p.small}> {item.date}</span>}
                                 </li>
                             ))}
                         </ul>

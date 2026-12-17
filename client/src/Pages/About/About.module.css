@@ -245,6 +245,13 @@
     border-top: 1px solid #DCE4EF;
 }
 
+.pressOutlet {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 1.0625rem;
+    color: var(--navy-ink);
+}
+
 @media (min-width: 700px) {
     .gallery {
         grid-template-columns: repeat(3, minmax(0, 1fr));

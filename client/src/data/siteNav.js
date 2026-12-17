@@ -11,7 +11,7 @@
  * it as current in the nav.
  *
  * `hidden: true` keeps a section out of every menu until its content exists
- * (press and Voices are waiting on content).
+ * (Voices is waiting on content).
  */
 export const MAIN_PAGES = [
     {
@@ -23,8 +23,7 @@ export const MAIN_PAGES = [
             { id: "our-story", label: "Our story" },
             { id: "where-weve-worked", label: "Where we've worked" },
             { id: "our-team", label: "Our team" },
-            // Waiting on content. Turn on in Pages/About/AboutPage.js too.
-            { id: "press", label: "Press", hidden: true },
+            { id: "press", label: "Press" },
         ],
     },
     {
