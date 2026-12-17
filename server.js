@@ -1655,8 +1655,12 @@ app.post("/api/paypal/orders/:orderID/capture", async (req, res) => {
                 year: "numeric", month: "long", day: "numeric"
             });
 
-            // What the donor paid, as PayPal recorded it.
-            const amountPaid = Number((captureDetails.amount && captureDetails.amount.value) || 0);
+            // Pull authoritative breakdown from PayPal: what the donor paid,
+            // PayPal's fee, and what Almaden Voices actually receives.
+            const breakdown = captureDetails.seller_receivable_breakdown || {};
+            const amountPaid = Number((breakdown.gross_amount && breakdown.gross_amount.value) || (captureDetails.amount && captureDetails.amount.value) || 0);
+            const paypalFee = Number((breakdown.paypal_fee && breakdown.paypal_fee.value) || 0);
+            const netReceived = Number((breakdown.net_amount && breakdown.net_amount.value) || (amountPaid - paypalFee));
 
             if (captureDetails.status === "COMPLETED") {
                 await recordDonation(orderID, amountPaid, currency);
@@ -1667,7 +1671,7 @@ app.post("/api/paypal/orders/:orderID/capture", async (req, res) => {
                 if (donorEmail) {
                     const receipt = donationReceiptEmail({
                         donorFirstName, donorName, donationDate, description,
-                        transactionId, amountPaid, currency
+                        transactionId, amountPaid, paypalFee, netReceived, currency
                     });
 
                     await emailTransporter.sendMail({
@@ -1685,7 +1689,9 @@ app.post("/api/paypal/orders/:orderID/capture", async (req, res) => {
                         <hr style="border: 1px solid #eee;" />
                         <div style="background: #F3F6FF; border-left: 4px solid #2563EB; padding: 18px 22px; border-radius: 8px; margin: 16px 0;">
                             <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #374151;">
-                                <tr><td style="padding: 6px 0; color: #6B7280;">Amount donated</td><td style="padding: 6px 0; text-align: right; font-weight: 700; color: #1E40AF; font-size: 16px;">$${amountPaid.toFixed(2)} ${currency}</td></tr>
+                                <tr><td style="padding: 6px 0; color: #6B7280;">Donor charged (gross)</td><td style="padding: 6px 0; text-align: right; font-weight: 600;">$${amountPaid.toFixed(2)} ${currency}</td></tr>
+                                <tr><td style="padding: 6px 0; color: #6B7280;">PayPal fee</td><td style="padding: 6px 0; text-align: right; font-weight: 600; color: #B91C1C;">- $${paypalFee.toFixed(2)} ${currency}</td></tr>
+                                <tr><td style="padding: 8px 0 6px 0; color: #1E40AF; font-weight: 700; border-top: 1px solid #C7D2FE;">Net received by Almaden Voices</td><td style="padding: 8px 0 6px 0; text-align: right; font-weight: 700; color: #1E40AF; font-size: 16px; border-top: 1px solid #C7D2FE;">$${netReceived.toFixed(2)} ${currency}</td></tr>
                             </table>
                         </div>
                         <p><strong>Donor:</strong> ${donorName}</p>
@@ -1701,7 +1707,7 @@ app.post("/api/paypal/orders/:orderID/capture", async (req, res) => {
                     from: `"Almaden Voices Donations" <${EMAIL_USER}>`,
                     replyTo: donorEmail || EMAIL_USER,
                     to: EMAIL_TO,
-                    subject: `New Donation: $${amountPaid.toFixed(2)} from ${donorName}`,
+                    subject: `New Donation: $${netReceived.toFixed(2)} net from ${donorName}`,
                     html: adminEmailHtml
                 });
             } else {
