@@ -204,6 +204,25 @@
 
 
 
+.fee {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+
+.feeCheck {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    accent-color: var(--navy);
+}
+
 .total {
     margin: 0 0 14px;
     padding-top: 14px;
